@@ -9,8 +9,7 @@ validate:
   
   before_script:
     - mkdir -p ~/.kube
-    - sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
-    - sudo chown $USER:$USER ~/.kube/config
+    - cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
     - chmod 600 ~/.kube/config
     - export KUBECONFIG=~/.kube/config 
 
