@@ -9,8 +9,10 @@ validate:
   
   before_script:
     - mkdir -p ~/.kube
-    - echo "$KUBE_CONFIG" > ~/.kube/config
+    - sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
+    - sudo chown $USER:$USER ~/.kube/config
     - chmod 600 ~/.kube/config
+    - export KUBECONFIG=~/.kube/config 
 
   script:
     - kubectl apply --dry-run=client -f k8s/
