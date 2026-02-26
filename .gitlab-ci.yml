@@ -3,6 +3,9 @@ stages:
 
 validate-manifests:
   stage: validate
-  image: bitnami/kubectl:latest
+  image: 
+    name: bitnami/kubectl:latest
+    entrypoint: [""]
   script:
+    - kubectl version --client
     - kubectl apply --dry-run=client -f k8s/
