@@ -110,7 +110,7 @@ git clone https://gitlab.com/chayanon.api-group/devopscdnn
 ### Apply all yaml file in k8s
 
 ```bash
-kubectl apply -f k8s/
+kubectl apply -f k8s/ -n streaming
 ```
 
 ### Apply varnish-vcl file (default.vcl)
@@ -206,9 +206,25 @@ helm install grafana grafana/grafana \
 ### Apply all yaml file in Observability folder
 
 ```bash
-kubectl apply -f observability/
+kubectl apply -f observability/ -n monitoring
 ```
 
 ## 6. Configure ArgoCD to make it auto Deploy
 
+### Install ArgoCD
 
+```bash
+kubectl create namespace argocd
+```
+
+```bash
+kubectl apply -n argocd -f \
+https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+```
+
+### Apply argo.yaml file
+Apply this file so ArgoCD may know which repository url need to observe and also which name space you want to deploy (modified this file to match with your configuration)
+
+```bash
+kubectl apply -f argocd/ -n argocd
+```
