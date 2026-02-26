@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-origin
+  namespace: streaming
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx-origin
+  template:
+    metadata:
+      labels:
+        app: nginx-origin
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: media
+          mountPath: /usr/share/nginx/html
+        - name: nginx-config
+          mountPath: /etc/nginx/nginx.conf
+          subPath: nginx.conf
+
+      volumes:
+      - name: media
+        hostPath:
+          path: /home/user/media
+          type: Directory
+
+      - name: nginx-config
+        configMap:
+          name: nginx-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-origin
+  namespace: streaming
+spec:
+  selector:
+    app: nginx-origin
+  ports:
+    - port: 80
+      targetPort: 80

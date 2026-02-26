@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: varnish-hls
+  namespace: streaming
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: varnish-hls
+  template:
+    metadata:
+      labels:
+        app: varnish-hls
+    spec:
+      containers:
+      - name: varnish
+        image: varnish:7.4
+        args:
+          - "-F"
+          - "-f"
+          - "/etc/varnish/default.vcl"
+          - "-T"
+          - ":6082"
+          - "-S"
+          - "/etc/varnish/secret"
+        ports:
+        - name: http
+          containerPort: 80
+        - name: admin
+          containerPort: 6082
+        volumeMounts:
+        - name: varnish-config
+          mountPath: /etc/varnish/default.vcl
+          subPath: default.vcl
+        - name: varnish-data
+          mountPath: /var/lib/varnish
+        - name: varnish-secret
+          mountPath: /etc/varnish/secret
+          subPath: secret
+
+      - name: varnishlog
+        image: varnish:7.4
+        command: ["varnishncsa"]
+        args:
+          - "-F"
+          - '%h %l %u %t \"%r\" %s %b'
+        volumeMounts:
+        - name: varnish-data
+          mountPath: /var/lib/varnish
+
+      - name: exporter
+        image: cdrocker/varnish-prometheus-exporter:latest
+        ports:
+        - containerPort: 9131
+        volumeMounts:
+        - name: varnish-data
+          mountPath: /var/lib/varnish
+
+      volumes:
+      - name: varnish-config
+        configMap:
+          name: varnish-config
+      - name: varnish-data
+        emptyDir: {}
+      - name: varnish-secret
+        secret:
+          secretName: varnish-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: varnish-hls
+  namespace: streaming
+spec:
+  selector:
+    app: varnish-hls
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+    - name: admin
+      port: 6082
+      targetPort: 6082

@@ -1,0 +1,19 @@
+  - job_name: 'varnish-hls'
+    kubernetes_sd_configs:
+      - role: endpoints
+        namespaces:
+          names: [monitoring]
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_service_name]
+        regex: varnish-exporter-hls
+        action: keep
+
+  - job_name: 'varnish-dash'
+    kubernetes_sd_configs:
+      - role: endpoints
+        namespaces:
+          names: [monitoring]
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_service_name]
+        regex: varnish-exporter-dash
+        action: keep

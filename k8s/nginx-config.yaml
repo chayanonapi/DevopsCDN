@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: streaming
+data:
+  nginx.conf: |
+    events {}
+
+    http {
+        log_format hls_logs '$remote_addr - $time_local '
+                            '"$request" $status '
+                            '$body_bytes_sent '
+                            '"$http_referer" '
+                            '"$http_user_agent"';
+
+        access_log /var/log/nginx/access.log hls_logs;
+        error_log  /var/log/nginx/error.log warn;
+
+        server {
+            listen 80;
+
+            location /hls/ {
+                root /usr/share/nginx/html;
+            }
+
+            location /dash/ {
+                root /usr/share/nginx/html;
+            }
+        }
+    }

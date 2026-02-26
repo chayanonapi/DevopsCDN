@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: varnish-exporter-dash
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: varnish-exporter-dash
+  template:
+    metadata:
+      labels:
+        app: varnish-exporter-dash
+    spec:
+      containers:
+        - name: exporter
+          image: jonasal/varnish-exporter:latest
+          args:
+            - "--varnish.address=varnish-dash.streaming.svc.cluster.local:6082"
+          ports:
+            - containerPort: 9131
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: varnish-exporter-dash
+  namespace: monitoring
+spec:
+  selector:
+    app: varnish-exporter-dash
+  ports:
+    - port: 9131

@@ -1,0 +1,80 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vector-config
+  namespace: monitoring
+  labels:
+    app: vector
+data:
+  vector.yaml: |
+    data_dir: /var/lib/vector
+
+    api:
+      enabled: true
+      address: 0.0.0.0:8686
+
+    sources:
+      container_logs:
+        type: file
+        include:
+          - /var/log/containers/*.log
+        read_from: beginning
+
+    transforms:
+
+      parse_cri:
+        type: remap
+        inputs:
+          - container_logs
+        source: |
+          # Ensure message is string first
+          .message = to_string(.message) ?? ""
+
+          parsed, err = parse_regex(.message, r'^(?P<ts>[^ ]+) (?P<stream>stdout|stderr) [^ ]+ (?P<log>.*)$')
+          if err == null {
+            .timestamp = parsed.ts
+            .stream = parsed.stream
+            .message = parsed.log
+          }
+
+      filter_dash:
+        type: filter
+        inputs:
+          - parse_cri
+        condition: |
+          contains(string!(.message), ".mpd")
+
+      filter_hls:
+        type: filter
+        inputs:
+          - parse_cri
+        condition: |
+          contains(string!(.message), ".m3u8")
+
+      dash_counter:
+        type: log_to_metric
+        inputs:
+          - filter_dash
+        metrics:
+          - type: counter
+            name: dash_playlist_requests_total
+            description: "Total DASH (.mpd) playlist requests"
+            field: message
+
+      hls_counter:
+        type: log_to_metric
+        inputs:
+          - filter_hls
+        metrics:
+          - type: counter
+            name: hls_playlist_requests_total
+            description: "Total HLS (.m3u8) playlist requests"
+            field: message
+
+    sinks:
+      prometheus_exporter:
+        type: prometheus_exporter
+        inputs:
+          - dash_counter
+          - hls_counter
+        address: 0.0.0.0:9598

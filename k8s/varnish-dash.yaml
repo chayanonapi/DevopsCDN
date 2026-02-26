@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: varnish-dash
+  namespace: streaming
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: varnish-dash
+  template:
+    metadata:
+      labels:
+        app: varnish-dash
+    spec:
+      containers:
+      - name: varnish
+        image: varnish:7.4
+        args:
+          - "-F"
+          - "-f"
+          - "/etc/varnish/default.vcl"
+        ports:
+        - name: http
+          containerPort: 80
+
+        volumeMounts:
+        - name: varnish-config
+          mountPath: /etc/varnish
+        - name: varnish-data
+          mountPath: /var/lib/varnish
+
+      - name: varnishlog
+        image: varnish:7.4
+        command: ["varnishncsa"]
+        args:
+          - "-F"
+          - '%h %l %u %t \"%r\" %s %b'
+        volumeMounts:
+        - name: varnish-data
+          mountPath: /var/lib/varnish
+
+
+      volumes:
+      - name: varnish-config
+        configMap:
+          name: varnish-config
+      - name: varnish-data
+        emptyDir: {}
+
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: varnish-dash
+  namespace: streaming
+spec:
+  selector:
+    app: varnish-dash
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
