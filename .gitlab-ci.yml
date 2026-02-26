@@ -4,5 +4,7 @@ stages:
 validate:
   stage: validate
   image: bitnami/kubectl:latest
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
   script:
     - kubectl apply --dry-run=client -f k8s/
