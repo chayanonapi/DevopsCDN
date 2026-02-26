@@ -1,0 +1,8 @@
+stages:
+  - validate
+
+validate:
+  stage: validate
+  image: bitnami/kubectl:latest
+  script:
+    - kubectl apply --dry-run=client -f k8s/
