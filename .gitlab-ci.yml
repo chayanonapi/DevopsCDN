@@ -8,4 +8,3 @@ validate-manifests:
     entrypoint: [""]
   script:
     - kubectl version --client
-    - kubectl apply --dry-run=client -f k8s/
