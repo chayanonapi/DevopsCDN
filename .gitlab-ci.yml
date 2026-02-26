@@ -1,17 +1,8 @@
 stages:
   - validate
 
-validate:
+validate-manifests:
   stage: validate
-  image: alpine/k8s:1.29.0
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-  
-  before_script:
-    - mkdir -p ~/.kube
-    - cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
-    - chmod 600 ~/.kube/config
-    - export KUBECONFIG=~/.kube/config 
-
+  image: bitnami/kubectl:latest
   script:
     - kubectl apply --dry-run=client -f k8s/
