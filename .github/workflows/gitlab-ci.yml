@@ -1,0 +1,21 @@
+name: Validate Manifests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  validate-manifests:
+    runs-on: ubuntu-latest
+
+    container:
+      image: bitnami/kubectl:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check kubectl client version
+        run: kubectl version --client
