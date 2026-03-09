@@ -104,7 +104,7 @@ ffmpeg -i bigbuckbunny.mp4 \
 ## 3. Deploy Kubernetes manifest file 
 ### Clone the project from git 
 ```bash
-git clone https://gitlab.com/chayanon.api-group/devopscdnn
+git clone git@github.com:chayanonapi/DevopsCDN.git
 ```
 
 ### Apply all yaml file in k8s
@@ -227,4 +227,5 @@ Apply this file so ArgoCD may know which repository url need to observe and also
 
 ```bash
 kubectl apply -f argocd/ -n argocd
+
 ```
